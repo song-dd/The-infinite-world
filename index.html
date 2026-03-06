@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 영단어 📚</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Google Fonts fallback - system fonts used if unavailable -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="bg-particles" id="bgParticles"></div>
+
+<!-- App -->
+<div id="app">
+
+  <!-- Header -->
+  <header class="app-header">
+    <span class="logo-icon">📚</span>
+    <h1 class="app-title">오늘의 영단어</h1>
+    <p class="app-subtitle">하루 5개씩, 30일 완성 영단어 마스터 프로그램</p>
+  </header>
+
+  <!-- Day Info -->
+  <div class="day-info">
+    <span class="day-badge" id="dayBadge">Day 1</span>
+    <span class="date-badge" id="dateBadge"></span>
+  </div>
+
+  <!-- Day Selector -->
+  <div class="day-selector-section">
+    <span class="day-selector-label">📅 학습 일차 선택 (클릭하여 이동)</span>
+    <div class="day-selector-grid" id="daySelectorGrid"></div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="list" onclick="switchTab('list')">
+      📖 단어 목록
+    </button>
+    <button class="tab-btn" data-tab="flashcard" onclick="switchTab('flashcard')">
+      🃏 플래시카드
+    </button>
+    <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">
+      🧩 퀴즈
+    </button>
+    <button class="tab-btn" data-tab="progress" onclick="switchTab('progress')">
+      📊 진행도
+    </button>
+  </nav>
+
+  <!-- ===== Panel: Word List ===== -->
+  <div class="panel active" id="panel-list">
+    <div class="word-list-header">
+      <h2 style="font-size:1.1rem; font-weight:700;">오늘의 단어</h2>
+      <span class="word-count-badge" id="wordCountBadge">0 / 5 암기</span>
+    </div>
+    <div class="word-cards-grid" id="wordListContainer"></div>
+  </div>
+
+  <!-- ===== Panel: Flashcard ===== -->
+  <div class="panel" id="panel-flashcard">
+    <div class="flashcard-section">
+
+      <!-- Main Flashcard Area -->
+      <div id="fcMain" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:20px;">
+        <!-- Progress -->
+        <div class="flashcard-progress" style="max-width:540px; width:100%;">
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="fcProgressFill" style="width:0%"></div>
+          </div>
+          <span class="progress-text" id="fcProgressText">1 / 5</span>
+        </div>
+
+        <!-- Card -->
+        <div class="flashcard-wrap">
+          <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <!-- Front -->
+            <div class="card-face card-front">
+              <span class="card-hint">클릭하여 뒤집기 🔄</span>
+              <div class="card-word" id="fcWord">Word</div>
+              <div class="card-pron" id="fcPron">/pronunciation/</div>
+              <div class="card-tag">영단어 → 뜻 맞추기</div>
+            </div>
+            <!-- Back -->
+            <div class="card-face card-back">
+              <div class="card-meaning" id="fcMeaning">뜻</div>
+              <div class="card-example" id="fcExample">"예문"</div>
+              <div class="card-example-ko" id="fcExampleKo">예문 번역</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flashcard-controls" style="max-width:540px; width:100%;">
+          <button class="fc-btn fc-btn-wrong" id="fcBtnWrong" onclick="fcAnswer(false)" style="display:none;">
+            ❌ 모르겠어요
+          </button>
+          <button class="fc-btn fc-btn-flip" id="fcBtnFlip" onclick="flipCard()">
+            🔄 뒤집기
+          </button>
+          <button class="fc-btn fc-btn-correct" id="fcBtnCorrect" onclick="fcAnswer(true)" style="display:none;">
+            ✅ 알아요!
+          </button>
+        </div>
+
+        <!-- Keyboard hint -->
+        <p style="font-size:0.78rem; color:var(--text3); text-align:center;">
+          ⌨️ Space: 뒤집기 &nbsp;|&nbsp; ← X: 모름 &nbsp;|&nbsp; → O: 암기
+        </p>
+      </div>
+
+      <!-- Result -->
+      <div class="flashcard-result" id="fcResult"></div>
+
+    </div>
+  </div>
+
+  <!-- ===== Panel: Quiz ===== -->
+  <div class="panel" id="panel-quiz">
+    <div class="quiz-section">
+      <div id="quizContainer"></div>
+    </div>
+  </div>
+
+  <!-- ===== Panel: Progress ===== -->
+  <div class="panel" id="panel-progress">
+    <div class="progress-section">
+
+      <!-- Overview Stats -->
+      <div class="progress-overview">
+        <div class="overview-card ov-green">
+          <div class="overview-icon">✅</div>
+          <div class="overview-num" id="ovTotalKnown">0</div>
+          <div class="overview-label">암기한 단어</div>
+        </div>
+        <div class="overview-card ov-purple">
+          <div class="overview-icon">📖</div>
+          <div class="overview-num" id="ovTotalWords">0</div>
+          <div class="overview-label">전체 단어</div>
+        </div>
+        <div class="overview-card ov-orange">
+          <div class="overview-icon">🏆</div>
+          <div class="overview-num" id="ovDaysCompleted">0</div>
+          <div class="overview-label">완료한 Day</div>
+        </div>
+      </div>
+
+      <!-- Heatmap -->
+      <div class="heatmap-section">
+        <div class="heatmap-title">📅 30일 학습 현황</div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+        <div style="display:flex; gap:16px; margin-top:14px; font-size:0.78rem; color:var(--text3); flex-wrap:wrap;">
+          <span><span style="display:inline-block; width:12px; height:12px; background:var(--primary); border-radius:3px; vertical-align:middle; margin-right:4px;"></span>오늘</span>
+          <span><span style="display:inline-block; width:12px; height:12px; background:rgba(108,99,255,0.3); border-radius:3px; vertical-align:middle; margin-right:4px;"></span>방문함</span>
+          <span><span style="display:inline-block; width:12px; height:12px; background:rgba(67,217,173,0.3); border-radius:3px; vertical-align:middle; margin-right:4px;"></span>80%+ 완료</span>
+        </div>
+      </div>
+
+      <!-- Day progress list -->
+      <div class="daily-progress-list" id="progressList"></div>
+
+      <!-- Visited count -->
+      <div style="text-align:center; margin-top:16px; color:var(--text3); font-size:0.85rem;">
+        방문한 일차: <strong style="color:var(--primary-light);" id="ovVisitedDays">0</strong>일
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script src="data/words.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
